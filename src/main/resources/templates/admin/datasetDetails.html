@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Détails du Dataset: ' + ${dataset.nomDataset}">Détails du Dataset - Plateforme d'Annotation</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/custom-style.css}">
+    
+    <style>
+        /* Styles généraux */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Styles pour le layout principal */
+        .layout-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+        
+        /* Styles pour le contenu principal */
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+            margin-left: 250px;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            padding-top: 80px;
+            transition: all 0.3s;
+        }
+        
+        /* Styles pour la sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%);
+            color: #fff;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-header .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar-header .logo .logo-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+            color: #e74c3c;
+        }
+        
+        .sidebar-header .logo h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .sidebar-toggle {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        
+        .user-profile {
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .user-profile .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+        }
+        
+        .user-profile .avatar i {
+            font-size: 2rem;
+            color: #e74c3c;
+        }
+        
+        .user-profile .user-info h4 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .user-profile .user-info p {
+            margin: 5px 0 0;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .sidebar-menu {
+            padding: 15px 0;
+        }
+        
+        .sidebar-menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu ul li {
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-menu ul li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar-menu ul li a:hover,
+        .sidebar-menu ul li a.active {
+            background-color: rgba(231, 76, 60, 0.2);
+            border-left-color: #e74c3c;
+        }
+        
+        .sidebar-menu ul li a i {
+            margin-right: 10px;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-menu ul li.divider {
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.1);
+            margin: 15px 0;
+        }
+        
+        .sidebar-menu ul li form.logout-form {
+            padding: 0 20px;
+        }
+        
+        .sidebar-menu ul li form.logout-form button {
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            color: #e74c3c;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+        }
+        
+        .sidebar-menu ul li form.logout-form button i {
+            margin-right: 10px;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Styles pour le header */
+        .header {
+            height: 60px;
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 250px;
+            z-index: 999;
+            transition: all 0.3s;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-left .sidebar-toggle {
+            margin-right: 15px;
+            color: #333;
+        }
+        
+        .header-left .header-title h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-dropdown {
+            position: relative;
+        }
+        
+        .user-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        
+        .user-dropdown-toggle:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .user-dropdown-toggle .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: #f1f1f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+        
+        .user-dropdown-toggle .user-avatar i {
+            font-size: 1.2rem;
+            color: #333;
+        }
+        
+        /* Styles spécifiques pour la page de détails de dataset */
+        .dataset-section .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .dataset-section .card-header {
+            background-color: transparent;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 15px 20px;
+        }
+        
+        .dataset-section .card-header h5 {
+            margin: 0;
+            font-weight: 600;
+            color: #344767;
+            font-size: 1.1rem;
+        }
+        
+        .dataset-section .card-body {
+            padding: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .info-label {
+            font-weight: 500;
+            color: #495057;
+            min-width: 150px;
+            padding-right: 20px;
+        }
+        
+        .info-value {
+            flex: 1;
+            color: #212529;
+        }
+        
+        .progress-container {
+            padding: 0 5px;
+        }
+        
+        .progress {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 30px;
+            margin-top: 8px;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(to right, #5e72e4, #825ee4);
+        }
+        
+        .data-table {
+            width: 100%;
+        }
+        
+        .data-table th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            padding: 12px 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        
+        .data-table .id-cell {
+            width: 60px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .annotator-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .annotator-item:last-child {
+            border-bottom: none;
+        }
+
+        .annotator-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        
+        .annotator-avatar i {
+            font-size: 1.2rem;
+            color: #6c757d;
+        }
+        
+        .annotator-info {
+            flex: 1;
+        }
+        
+        .annotator-name {
+            font-weight: 500;
+            color: #344767;
+            margin-bottom: 3px;
+        }
+        
+        .annotator-login {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .badge {
+            font-size: 0.75rem;
+            padding: 5px 10px;
+            font-weight: 600;
+            border-radius: 50px;
+        }
+        
+        /* Styles des badges pour les classes */
+        .badge.bg-primary {
+            background-color: #4e73df !important;
+            color: white !important;
+        }
+        
+        .badge.bg-primary.bg-opacity-10 {
+            background-color: rgba(78, 115, 223, 0.15) !important;
+            color: #4e73df !important;
+        }
+        
+        .empty-message {
+            padding: 30px 0;
+            text-align: center;
+            color: #6c757d;
+        }
+        
+        .empty-message i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ced4da;
+        }
+        
+        .btn-export {
+            background: linear-gradient(to right, #2dce89, #2dcea8);
+            border: none;
+            padding: 10px 20px;
+            font-weight: 500;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(45, 206, 137, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(45, 206, 137, 0.4);
+            background: linear-gradient(to right, #26bb7c, #26bb9b);
+        }
+        
+        .btn-export.disabled {
+            background: linear-gradient(to right, #8898aa, #8898aa);
+            cursor: not-allowed;
+            opacity: 0.65;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* Styles pour la pagination */
+        .pagination {
+            margin: 20px 0;
+        }
+        
+        .pagination .page-link {
+            color: #2c3e50;
+            border: 1px solid #dee2e6;
+            padding: 8px 12px;
+            margin: 0 3px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination .page-link:hover {
+            background-color: #e9ecef;
+            border-color: #dee2e6;
+            color: #2c3e50;
+        }
+        
+        .pagination .page-item.active .page-link {
+            background-color: #2c3e50;
+            border-color: #2c3e50;
+            color: #fff;
+        }
+        
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
+            pointer-events: none;
+            background-color: #fff;
+            border-color: #dee2e6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout-container">
+    <!-- Sidebar Admin -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon"><i class="fas fa-shield-alt"></i></span>
+                <h3>Admin Panel</h3>
+            </div>
+            <button class="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="user-profile">
+            <div class="avatar">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="user-info">
+                <h4>Administrateur</h4>
+                <p>Administrateur</p>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu">
+            <ul>
+                <li>
+                    <a href="/admin/dashboard" class="active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/datasets/create">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Créer Dataset</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/users">
+                        <i class="fas fa-users"></i>
+                        <span>Gérer Utilisateurs</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/users/create">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Ajouter Utilisateur</span>
+                    </a>
+                </li>
+                <li class="divider"></li>
+                <li>
+                    <form th:action="@{/logout}" method="post" class="logout-form">
+                        <button type="submit">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Se déconnecter</span>
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                
+                <div class="header-title">
+                    <h2 th:text="'Détails du Dataset: ' + ${dataset.nomDataset}">Détails du Dataset</h2>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-dropdown">
+                    <div class="user-dropdown-toggle">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <span>Administrateur</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Actions Row -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <a href="/admin/dashboard" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Retour au tableau de bord
+                </a>
+                <div>
+                    <a th:href="@{/admin/datasets/{id}/assign(id=${dataset.id})}" class="btn btn-primary me-2">
+                        <i class="fas fa-user-plus me-2"></i>Affecter Annotateurs
+                    </a>
+                    <a th:href="@{/admin/datasets/{id}/export/csv(id=${dataset.id})}"
+                       th:class="${completionPercentage == 100.0 ? 'btn btn-success btn-export' : 'btn btn-success btn-export disabled'}"
+                       th:onclick="${completionPercentage < 100.0} ? 'event.preventDefault(); alert(\'L\\\'annotation du dataset doit être complétée à 100% pour pouvoir exporter les résultats.\'); return false;' : ''">
+                        <i class="fas fa-file-export me-2"></i>Exporter CSV
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Dataset Information Card -->
+            <div class="dataset-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-info-circle me-2"></i>Informations Générales</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-item">
+                            <div class="info-label">Nom</div>
+                            <div class="info-value" th:text="${dataset.nomDataset}">Nom du Dataset</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Taille (Couples)</div>
+                            <div class="info-value" th:text="${couples.totalElements}">0</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Classes</div>
+                            <div class="info-value">
+                                <div class="d-flex flex-wrap gap-1">
+                                    <span th:each="className : ${#strings.arraySplit(dataset.classes, ';')}" 
+                                          class="badge bg-primary bg-opacity-10 text-primary me-1" 
+                                          th:text="${className}">Classe</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Avancement</div>
+                            <div class="info-value">
+                                <div class="d-flex align-items-center">
+                                    <span th:text="${#numbers.formatDecimal(completionPercentage, 0, 2)} + '%'">0%</span>
+                                </div>
+                                <div class="progress-container">
+                                    <div class="progress">
+                                        <div class="progress-bar" role="progressbar" 
+                                             th:style="'width: ' + ${completionPercentage} + '%'" 
+                                             th:aria-valuenow="${completionPercentage}" 
+                                             aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Description</div>
+                            <div class="info-value" th:text="${dataset.description != null ? dataset.description : 'Aucune description fournie.'}">Description</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Annotators Card -->
+            <div class="dataset-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-users me-2"></i>Annotateurs Affectés</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Message si aucun annotateur -->
+                        <div th:if="${annotateursAffectes == null or annotateursAffectes.isEmpty()}" class="empty-message">
+                            <i class="fas fa-user-slash d-block mb-3"></i>
+                            <p>Aucun annotateur n'est affecté à ce dataset.</p>
+                        </div>
+                        
+                        <!-- Liste des annotateurs -->
+                        <div th:if="${annotateursAffectes != null and !annotateursAffectes.isEmpty()}">
+                            <div th:each="annotator : ${annotateursAffectes}" class="annotator-item">
+                                <div class="annotator-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="annotator-info">
+                                    <div class="annotator-name" th:text="${annotator.prenom + ' ' + annotator.nom}">Prénom Nom</div>
+                                    <div class="annotator-login" th:text="${annotator.login}">login</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Couples Card -->
+            <div class="dataset-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-list me-2"></i>Liste des Couples</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Message si aucun couple -->
+                        <div th:if="${couples.empty}" class="empty-message">
+                            <i class="fas fa-file-alt d-block mb-3"></i>
+                            <p>Ce dataset ne contient aucun couple de texte.</p>
+                        </div>
+                        
+                        <!-- Tableau des couples -->
+                        <div th:if="${!couples.empty}" class="table-responsive">
+                            <table class="table data-table">
+                                <thead>
+                                    <tr>
+                                        <th class="id-cell">ID</th>
+                                        <th>Texte 1</th>
+                                        <th>Texte 2</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="couple : ${couples.content}">
+                                        <td class="id-cell" th:text="${couple.id}">1</td>
+                                        <td th:text="${couple.text1}">Texte 1</td>
+                                        <td th:text="${couple.text2}">Texte 2</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Pagination -->
+                            <nav aria-label="Page navigation" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item" th:classappend="${couples.first ? 'disabled' : ''}">
+                                        <a class="page-link" th:href="@{/admin/datasets/{id}(id=${dataset.id},page=0,size=7)}" aria-label="First">
+                                            <span aria-hidden="true">&laquo;&laquo;</span>
+                                        </a>
+                                    </li>
+                                    <li class="page-item" th:classappend="${couples.first ? 'disabled' : ''}">
+                                        <a class="page-link" th:href="@{/admin/datasets/{id}(id=${dataset.id},page=${couples.number - 1},size=7)}" aria-label="Previous">
+                                            <span aria-hidden="true">&laquo;</span>
+                                        </a>
+                                    </li>
+                                    <li class="page-item" th:each="pageNumber : ${#numbers.sequence(0, couples.totalPages - 1)}"
+                                        th:classappend="${pageNumber == couples.number ? 'active' : ''}">
+                                        <a class="page-link" th:href="@{/admin/datasets/{id}(id=${dataset.id},page=${pageNumber},size=7)}"
+                                           th:text="${pageNumber + 1}">1</a>
+                                    </li>
+                                    <li class="page-item" th:classappend="${couples.last ? 'disabled' : ''}">
+                                        <a class="page-link" th:href="@{/admin/datasets/{id}(id=${dataset.id},page=${couples.number + 1},size=7)}" aria-label="Next">
+                                            <span aria-hidden="true">&raquo;</span>
+                                        </a>
+                                    </li>
+                                    <li class="page-item" th:classappend="${couples.last ? 'disabled' : ''}">
+                                        <a class="page-link" th:href="@{/admin/datasets/{id}(id=${dataset.id},page=${couples.totalPages - 1},size=7)}" aria-label="Last">
+                                            <span aria-hidden="true">&raquo;&raquo;</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- jQuery (pour les fonctionnalités avancées) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Scripts pour la sidebar et le header -->
+<script>
+    $(document).ready(function() {
+        // Toggle sidebar
+        $(".sidebar-toggle").on("click", function() {
+            $(".sidebar").toggleClass("collapsed");
+            $(".content-wrapper").toggleClass("full-width");
+            $(".header").toggleClass("full-width");
+        });
+        
+        // Pour fermer automatiquement la sidebar sur mobile
+        if ($(window).width() < 768) {
+            $(".sidebar").addClass("collapsed");
+            $(".content-wrapper").addClass("full-width");
+            $(".header").addClass("full-width");
+        }
+        
+        // Ajouter la classe active au lien de menu correspondant à la page active
+        var currentUrl = window.location.pathname;
+        $(".sidebar-menu ul li a.active").removeClass("active"); // Supprimer d'abord toutes les classes active existantes
+        
+        // Pour la page de détails d'un dataset, sélectionner le lien "Tableau de bord"
+        if (currentUrl.includes('/datasets/') && !currentUrl.includes('/create') && !currentUrl.includes('/assign')) {
+            $(".sidebar-menu ul li a[href='/admin/dashboard']").addClass("active");
+        } else {
+            $(".sidebar-menu ul li a").each(function() {
+                var href = $(this).attr("href");
+                if (currentUrl === href) {
+                    $(this).addClass("active");
+                }
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Plateforme d'Annotation</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/custom-style.css}">
+    
+    <style>
+        :root {
+            --primary-dark: #1e2a3a;
+            --primary-light: #2c3e50;
+            --accent-color: #e74c3c;
+            --text-light: #f5f7fa;
+            --text-dark: #333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: var(--text-light);
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .split-screen {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+        
+        .left-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--primary-dark);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            padding: 0 15px;
+        }
+        
+        .left-content {
+            max-width: 450px;
+            z-index: 10;
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        .logo-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.4);
+        }
+        
+        .logo-large i {
+            font-size: 3rem;
+            color: white;
+        }
+        
+        .left-side h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        
+        .left-side p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+        
+        .feature-item i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+            width: 2rem;
+            height: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .feature-item span {
+            font-size: 1rem;
+        }
+        
+        .decoration {
+            position: absolute;
+            opacity: 0.1;
+            background: white;
+            border-radius: 50%;
+        }
+        
+        .decoration-1 {
+            width: 400px;
+            height: 400px;
+            top: -200px;
+            left: -200px;
+        }
+        
+        .decoration-2 {
+            width: 300px;
+            height: 300px;
+            bottom: -150px;
+            right: -150px;
+        }
+        
+        .decoration-3 {
+            width: 100px;
+            height: 100px;
+            top: 30%;
+            left: 20%;
+        }
+        
+        .right-side {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .bubbles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(231, 76, 60, 0.05);
+        }
+        
+        .bubble-1 {
+            width: 200px;
+            height: 200px;
+            left: 10%;
+            top: 10%;
+        }
+        
+        .bubble-2 {
+            width: 100px;
+            height: 100px;
+            right: 20%;
+            top: 30%;
+        }
+        
+        .bubble-3 {
+            width: 150px;
+            height: 150px;
+            left: 35%;
+            bottom: 15%;
+        }
+        
+        .bubble-4 {
+            width: 80px;
+            height: 80px;
+            right: 30%;
+            bottom: 25%;
+        }
+        
+        .login-form-container {
+            background-color: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+            position: relative;
+        }
+        
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-header h2 {
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .form-header p {
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+        
+        .form-control {
+            background-color: #f8f9fa;
+            border: 2px solid #eaeef3;
+            border-radius: 10px;
+            padding: 15px 20px 15px 50px;
+            font-size: 1rem;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            background-color: white;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+            outline: none;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 45px;
+            color: var(--accent-color);
+        }
+        
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+        }
+        
+        .checkbox-label input {
+            margin-right: 8px;
+        }
+        
+        .forgot-link {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .forgot-link:hover {
+            color: #c0392b;
+            text-decoration: underline;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-login:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(231, 76, 60, 0.2);
+        }
+        
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        
+        .btn-login i {
+            margin-right: 8px;
+        }
+        
+        .alert {
+            margin-bottom: 20px;
+            border-radius: 10px;
+            position: relative;
+            padding: 15px 15px 15px 50px;
+            font-size: 0.9rem;
+        }
+        
+        .alert i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+        
+        .alert-danger {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #c0392b;
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+        
+        .alert-info {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #2980b9;
+            border: 1px solid rgba(52, 152, 219, 0.2);
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .form-footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 992px) {
+            .split-screen {
+                flex-direction: column;
+                height: auto;
+                overflow-y: auto;
+            }
+            
+            .left-side {
+                height: auto;
+                padding: 60px 20px;
+            }
+            
+            .right-side {
+                height: auto;
+                padding: 60px 20px;
+            }
+            
+            .login-form-container {
+                margin: 0 auto;
+            }
+            
+            .decoration-1, .decoration-2, .decoration-3 {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .login-form-container {
+                padding: 30px 20px;
+            }
+            
+            .logo-large {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .logo-large i {
+                font-size: 2.5rem;
+            }
+            
+            .left-side h1 {
+                font-size: 2rem;
+            }
+            
+            .left-side p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="split-screen">
+        <!-- Partie gauche avec présentation -->
+        <div class="left-side">
+            <div class="decoration decoration-1"></div>
+            <div class="decoration decoration-2"></div>
+            <div class="decoration decoration-3"></div>
+            
+            <div class="left-content">
+                <div class="logo-large">
+                    <i class="fas fa-tags"></i>
+                </div>
+                <h1>Plateforme d'annotation</h1>
+                <p>L'outil idéal pour gérer et traiter vos projets d'annotation de données avec efficacité et précision.</p>
+                
+                <div class="features">
+                    <div class="feature-item">
+                        <i class="fas fa-database"></i>
+                        <span>Gestion des datasets simplifiée</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Tableaux de bord avancés</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-users"></i>
+                        <span>Gestion des collaborateurs</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-file-export"></i>
+                        <span>Export des données au format CSV</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Partie droite avec formulaire -->
+        <div class="right-side">
+            <div class="bubbles">
+                <div class="bubble bubble-1"></div>
+                <div class="bubble bubble-2"></div>
+                <div class="bubble bubble-3"></div>
+                <div class="bubble bubble-4"></div>
+            </div>
+            
+            <div class="login-form-container">
+                <div class="form-header">
+                    <h2>Connexion</h2>
+                    <p>Connectez-vous pour accéder à votre espace</p>
+                </div>
+                
+                <!-- Message d'erreur -->
+                <div th:if="${param.error}" class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Identifiants incorrects. Veuillez vérifier vos informations.</span>
+                </div>
+                
+                <!-- Message de déconnexion -->
+                <div th:if="${param.logout}" class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Vous avez été déconnecté avec succès.</span>
+                </div>
+                
+                <!-- Formulaire de connexion -->
+                <form th:action="@{/login}" method="post">
+                    <div class="form-group">
+                        <label for="username">Nom d'utilisateur</label>
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="username" name="username" class="form-control" placeholder="Entrez votre nom d'utilisateur" required autofocus>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="Entrez votre mot de passe" required>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="remember"> Se souvenir de moi
+                        </label>
+                        <a href="#" class="forgot-link">Mot de passe oublié?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i> Se connecter
+                    </button>
+                </form>
+                
+                <div class="form-footer">
+                    <p>© 2023 <a href="#">Plateforme d'annotation</a>. Tous droits réservés.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

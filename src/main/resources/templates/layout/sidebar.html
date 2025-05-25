@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sidebar</title>
+</head>
+<body>
+
+<!-- Sidebar pour Administrateur -->
+<div th:fragment="admin-sidebar" class="sidebar admin-sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <span class="logo-icon"><i class="fas fa-shield-alt"></i></span>
+            <h3>Admin Panel</h3>
+        </div>
+        <button id="admin-sidebar-close" class="sidebar-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+    
+    <div class="user-profile">
+        <div class="avatar">
+            <i class="fas fa-user-tie"></i>
+        </div>
+        <div class="user-info">
+            <h4 th:text="${session.user != null ? session.user.prenom + ' ' + session.user.nom : 'Administrateur'}">Admin</h4>
+            <p>Administrateur</p>
+        </div>
+    </div>
+    
+    <div class="sidebar-menu">
+        <ul>
+            <li>
+                <a th:href="@{/admin/dashboard}" th:class="${#httpServletRequest.requestURI.contains('/admin/dashboard') ? 'active' : ''}">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Tableau de bord</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/admin/datasets/create}" th:class="${#httpServletRequest.requestURI.contains('/admin/datasets/create') ? 'active' : ''}">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Créer Dataset</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/admin/users}" th:class="${#httpServletRequest.requestURI.contains('/admin/users') ? 'active' : ''}">
+                    <i class="fas fa-users"></i>
+                    <span>Gérer Utilisateurs</span>
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/admin/users/create}" th:class="${#httpServletRequest.requestURI.contains('/admin/users/create') ? 'active' : ''}">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Ajouter Utilisateur</span>
+                </a>
+            </li>
+            <li class="divider"></li>
+            <li>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Se déconnecter</span>
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Sidebar pour Annotateur -->
+<div th:fragment="annotator-sidebar" class="sidebar annotator-sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <span class="logo-icon"><i class="fas fa-pen-fancy"></i></span>
+            <h3>Annotateur</h3>
+        </div>
+        <button id="annotator-sidebar-close" class="sidebar-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+    
+    <div class="user-profile">
+        <div class="avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <div class="user-info">
+            <h4 th:text="${session.user != null ? session.user.prenom + ' ' + session.user.nom : 'Annotateur'}">Annotateur</h4>
+            <p>Annotateur</p>
+        </div>
+    </div>
+    
+    <div class="sidebar-menu">
+        <ul>
+            <li>
+                <a th:href="@{/annotator/datasets}" th:class="${#httpServletRequest.requestURI.contains('/annotator/datasets') ? 'active' : ''}">
+                    <i class="fas fa-database"></i>
+                    <span>Mes Datasets</span>
+                </a>
+            </li>
+            <li class="stats">
+                <div class="stat-item">
+                    <div class="stat-title">Tâches complétées</div>
+                    <div class="stat-value" th:text="${session.completedTasks != null ? session.completedTasks : 0}">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-title">En attente</div>
+                    <div class="stat-value" th:text="${session.pendingTasks != null ? session.pendingTasks : 0}">0</div>
+                </div>
+            </li>
+            <li class="divider"></li>
+            <li>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Se déconnecter</span>
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Header</title>
+</head>
+<body>
+
+<!-- En-tête pour toute l'application -->
+<header th:fragment="header" class="header">
+    <div class="header-left">
+        <button id="sidebar-toggle" class="sidebar-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="header-title">
+            <h2 th:text="${pageTitle != null ? pageTitle : 'Plateforme d\'Annotation'}">Plateforme d'Annotation</h2>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="user-dropdown">
+            <div class="user-dropdown-toggle">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <span th:text="${session.user != null ? session.user.prenom + ' ' + session.user.nom : 'Utilisateur'}">Utilisateur</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="user-dropdown-menu">
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Se déconnecter</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>
