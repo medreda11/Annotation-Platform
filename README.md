@@ -18,31 +18,40 @@ A Spring Boot-based web application for managing and processing annotations.
 ## 📋 Prerequisites
 
 - Java 17 or higher
-- Maven
-- MySQL Server
+- Docker (for the MySQL database) — or your own MySQL server
 
 ## 🛠️ Installation
 
 1. Clone the repository:
 ```bash
-git clone [repository-url]
+git clone https://github.com/medreda11/Annotation-Platform.git
+cd Annotation-Platform
 ```
 
-2. Configure MySQL database:
-   - Create a new database
-   - Update the database configuration in `src/main/resources/application.properties`
-
-3. Build the project:
+2. Start MySQL (runs in Docker on port 3307, database `annotation_db`):
 ```bash
-mvn clean install
+docker compose up -d
 ```
 
-4. Run the application:
+3. Build and run the application:
 ```bash
-mvn spring-boot:run
+./mvnw clean package -DskipTests
+java -jar target/annotation-platform-0.0.1-SNAPSHOT.jar
 ```
 
-The application will be available at `http://localhost:8080`
+The application will be available at `http://localhost:8085`.
+A default admin account is created on first start: **admin / admin**.
+
+### Configuration
+
+Defaults in `application.properties` match the Docker setup. Override them with environment variables:
+
+| Variable | Default |
+|---|---|
+| `DB_URL` | `jdbc:mysql://localhost:3307/annotation_db?...` |
+| `DB_USERNAME` | `annotation` |
+| `DB_PASSWORD` | `annotation` |
+| `SERVER_PORT` | `8085` |
 
 ## 🔧 Project Structure
 
