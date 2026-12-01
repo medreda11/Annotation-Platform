@@ -41,10 +41,8 @@ public class SecurityConfig {
                         .logoutUrl("/logout") // L'URL pour se déconnecter (Spring Security gère le POST par défaut)
                         .logoutSuccessUrl("/login?logout") // URL vers laquelle rediriger après une déconnexion réussie
                         .permitAll() // Permettre l'accès à l'URL de déconnexion pour tout le monde
-                )
-                .csrf(csrf -> csrf
-                        .disable()  // Désactiver temporairement CSRF pour debugging
                 );
+        // Protection CSRF activée (par défaut) : Thymeleaf ajoute le jeton aux formulaires th:action
 
         return http.build();
     }
